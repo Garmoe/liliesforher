@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For Ali</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500&family=Lora:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Lora', serif;
+            background: radial-gradient(circle at center, #fff6fa 0%, #f3eafc 60%, #e5dafa 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #ambient-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .container {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            width: 100%;
+            max-width: 650px;
+            padding: 20px;
+        }
+
+        .lotus-wrapper {
+            position: relative;
+            width: 300px;
+            height: 300px;
+            margin: 0 auto;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transform-origin: bottom center;
+        }
+
+        .lotus-svg {
+            width: 100%;
+            height: 100%;
+            filter: drop-shadow(0px 15px 25px rgba(160, 130, 200, 0.2));
+        }
+
+        .hint {
+            font-family: 'Cinzel', serif;
+            font-size: 0.8rem;
+            color: #897ca6;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            margin-top: 25px;
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        #drift-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        .drifting-petal {
+            position: absolute;
+            width: 32px;
+            height: 36px;
+            background: linear-gradient(to bottom, #ffffff 0%, #ffcbd7 50%, #ff6b8b 100%);
+            border-radius: 50% 50% 50% 50% / 50% 50% 50% 50%;
+            opacity: 0;
+            box-shadow: 0 6px 12px rgba(255, 107, 139, 0.15);
+            transform-origin: center center;
+        }
+
+        #morph-block {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.88);
+            border-radius: 50%;
+            opacity: 0;
+            z-index: 6;
+            pointer-events: none;
+            box-shadow: 0 15px 45px rgba(120, 90, 160, 0.12);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border: 1px solid rgba(255, 255, 255, 0.7);
+        }
+
+        .card {
+            padding: 45px 35px;
+            opacity: 0;
+            display: none;
+            text-align: left;
+        }
+
+        .message {
+            font-size: 1.15rem;
+            line-height: 1.85;
+            color: #3b314d;
+            margin-bottom: 30px;
+        }
+
+        .sign-off {
+            font-size: 0.9rem;
+            font-style: italic;
+            color: #796b96;
+            text-align: right;
+            border-top: 1px solid rgba(216, 27, 96, 0.12);
+            padding-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="ambient-canvas"></canvas>
+    <div id="drift-container"></div>
+    <div id="morph-block">
+        <div class="card" id="letter-card">
+            <p class="message">
+                In every hour of my day, Ali, I can't help but look forward to your chats. You are one of the greatest surprises this year has given me so far, and i can't help but be gentler with myself because of your endearing care.
+            </p>
+            <p class="sign-off">
+                — from someone who thinks of you all the time
+            </p>
+        </div>
+    </div>
+
+    <div class="container" id="main-stage">
+        <div id="flower-stage">
+            <div class="lotus-wrapper" onclick="executeGeometricSequence()">
+                <svg class="lotus-svg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="cutePad" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#a8e6cf"/>
+                            <stop offset="100%" stop-color="#71c7a4"/>
+                        </linearGradient>
+                        <linearGradient id="petalGrad" x1="0%" y1="100%" x2="0%" y2="0%">
+                            <stop offset="0%" stop-color="#ff6b8b"/>
+                            <stop offset="65%" stop-color="#ffaec1"/>
+                            <stop offset="100%" stop-color="#ffffff"/>
+                        </linearGradient>
+                    </defs>
+
+                    <g id="lotus-pad-group">
+                        <ellipse cx="100" cy="160" rx="65" ry="10" fill="url(#cutePad)"/>
+                        <ellipse cx="100" cy="160" rx="40" ry="4" fill="#52a381" opacity="0.25"/>
+                    </g>
+                    
+                    <g id="lotus-flower">
+                        <path id="p-back1" d="M100,154 C60,115 55,75 75,60 C90,75 95,115 100,154 Z" fill="url(#petalGrad)" opacity="0.7"/>
+                        <path id="p-back2" d="M100,154 C140,115 145,75 125,60 C110,75 105,115 100,154 Z" fill="url(#petalGrad)" opacity="0.7"/>
+                        <path id="p-back3" d="M100,154 C70,105 80,50 100,40 C120,50 130,105 100,154 Z" fill="url(#petalGrad)" opacity="0.85"/>
+
+                        <path id="p-mid1" d="M100,155 C45,125 40,90 60,75 C78,95 88,125 100,155 Z" fill="url(#petalGrad)"/>
+                        <path id="p-mid2" d="M100,155 C155,125 160,90 140,75 C122,95 112,125 100,155 Z" fill="url(#petalGrad)"/>
+                        <path id="p-mid3" d="M100,155 C55,115 65,75 80,60 C92,85 96,122 100,155 Z" fill="url(#petalGrad)"/>
+                        <path id="p-mid4" d="M100,155 C145,115 135,75 120,60 C108,85 104,122 100,155 Z" fill="url(#petalGrad)"/>
+                        
+                        <path id="p-core1" d="M100,156 C68,120 72,80 86,65 C96,90 98,125 100,156 Z" fill="url(#petalGrad)"/>
+                        <path id="p-core2" d="M100,156 C132,120 128,80 114,65 C104,90 102,125 100,156 Z" fill="url(#petalGrad)"/>
+
+                        <path id="p-fore1" d="M100,156 C30,145 30,105 50,95 C72,120 88,142 100,156 Z" fill="url(#petalGrad)"/>
+                        <path id="p-fore2" d="M100,156 C170,145 170,105 150,95 C128,120 112,142 100,156 Z" fill="url(#petalGrad)"/>
+                        
+                        <ellipse id="p-center" cx="100" cy="142" rx="14" ry="10" fill="#fff9db"/>
+                        <circle cx="100" cy="142" r="6" fill="#fcc419" opacity="0.7"/>
+                    </g>
+                </svg>
+            </div>
+            <p class="hint" id="hint-text">Tap the cute lily</p>
+        </div>
+    </div>
+
+    <script>
+        // --- Ambient Background Bubble Drift ---
+        const canvas = document.getElementById('ambient-canvas');
+        const ctx = canvas.getContext('2d');
+        let w = canvas.width = window.innerWidth;
+        let h = canvas.height = window.innerHeight;
+
+        window.addEventListener('resize', () => {
+            w = canvas.width = window.innerWidth;
+            h = canvas.height = window.innerHeight;
+        });
+
+        const ambientCount = 15;
+        const ambientPetals = [];
+
+        class AmbientBubble {
+            constructor() { this.reset(); this.y = Math.random() * h; }
+            reset() {
+                this.x = Math.random() * w; this.y = h + 20;
+                this.size = Math.random() * 8 + 6;
+                this.alpha = Math.random() * 0.25 + 0.15;
+                this.speedY = Math.random() * 0.3 + 0.2;
+                this.wobble = Math.random() * 5;
+            }
+            update() {
+                this.y -= this.speedY;
+                this.wobble += 0.005;
+                this.x += Math.sin(this.wobble) * 0.15;
+                if (this.y < -20) this.reset();
+            }
+            draw() {
+                ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(255, 182, 193, ${this.alpha})`; ctx.fill();
+            }
+        }
+
+        for(let i=0; i<ambientCount; i++) ambientPetals.push(new AmbientBubble());
+        function runEngine() { ctx.clearRect(0,0,w,h); ambientPetals.forEach(p => { p.update(); p.draw(); }); requestAnimationFrame(runEngine); }
+        runEngine();
+
+        // --- Bouncy Cute Idle Loop ---
+        window.addEventListener('DOMContentLoaded', () => {
+            gsap.fromTo(".lotus-wrapper", 
+                { scaleY: 0.96, scaleX: 1.02, rotation: -1.5 },
+                { scaleY: 1.03, scaleX: 0.97, rotation: 1.5, duration: 4, ease: "sine.inOut", yoyo: true, repeat: -1 }
+            );
+            gsap.to("#hint-text", { opacity: 0.7, translateY: 0, duration: 1.2, delay: 0.3 });
+        });
+
+        // --- Detailed Orchestrated 60s Performance Script ---
+        function executeGeometricSequence() {
+            document.querySelector('.lotus-wrapper').style.pointerEvents = 'none';
+            gsap.to("#hint-text", { opacity: 0, duration: 0.3 });
+
+            const rect = document.querySelector('.lotus-wrapper').getBoundingClientRect();
+            const originX = rect.left + rect.width / 2;
+            const originY = rect.top + rect.height / 2 + 20;
+
+            const container = document.getElementById('drift-container');
+            const petalLayers = [
+                '#p-fore2', '#p-fore1', '#p-center', '#p-mid4', 
+                '#p-mid3', '#p-mid2', '#p-mid1', '#p-core2', 
+                '#p-core1', '#p-back3', '#p-back2', '#p-back1'
+            ];
+
+            const spawnedPetals = [];
+            const totalPetals = 24; 
+
+            for (let i = 0; i < totalPetals; i++) {
+                const p = document.createElement('div');
+                p.className = 'drifting-petal';
+                p.style.left = `${originX - 16}px`;
+                p.style.top = `${originY - 18}px`;
+                container.appendChild(p);
+                spawnedPetals.push(p);
+            }
+
+            const masterTL = gsap.timeline();
+
+            // --- MOVEMENT 1: Bouncy Popping Liftoff (0s - 8s) ---
+            petalLayers.forEach((layerId, idx) => {
+                masterTL.to(layerId, {
+                    y: -35, scale: 0.6, opacity: 0, duration: 3.0, ease: "back.out(2)"
+                }, idx * 0.15);
+            });
+            masterTL.to("#lotus-pad-group", { opacity: 0, scale: 0.4, duration: 3.5, ease: "power2.inOut" }, 0);
+
+            spawnedPetals.forEach((petal, i) => {
+                const initialDelay = (i % 6) * 0.3;
+                masterTL.to(petal, {
+                    opacity: 1,
+                    y: -50 - Math.random() * 30,
+                    x: (i % 2 === 0 ? 45 : -45) + (Math.random() - 0.5) * 20,
+                    rotation: Math.random() * 60 - 30,
+                    duration: 4.0,
+                    ease: "back.out(1.5)"
+                }, initialDelay);
+
+                // --- MOVEMENT 2: Chaotic Flutter Burst (8s - 22s) ---
+                masterTL.to(petal, {
+                    x: () => (Math.random() - 0.5) * window.innerWidth * 0.8,
+                    y: () => -80 - Math.random() * (window.innerHeight * 0.45),
+                    rotation: () => Math.random() * 540 - 270,
+                    scale: 1.2,
+                    duration: 14.0,
+                    ease: "rough({template: linear, strength: 1.5, points: 15, randomize: true})"
+                }, 6.0);
+
+                // --- MOVEMENT 3: Infinite Pattern Loop (22s - 40s) ---
+                const stepPercent = (i / totalPetals);
+                masterTL.to(petal, {
+                    x: () => {
+                        const t = stepPercent * Math.PI * 2;
+                        return (window.innerWidth * 0.38) * Math.sin(t);
+                    },
+                    y: () => {
+                        const t = stepPercent * Math.PI * 2;
+                        return -180 + (window.innerHeight * 0.18) * Math.sin(t) * Math.cos(t);
+                    },
+                    rotation: stepPercent * 720,
+                    scale: 0.9,
+                    duration: 18.0,
+                    ease: "power1.inOut"
+                }, 20.0);
+
+                // --- MOVEMENT 4: The Carousel Circle (40s - 50s) ---
+                const circleRadius = 150 + (i % 2) * 20;
+                const radians = (i / totalPetals) * Math.PI * 2;
+                masterTL.to(petal, {
+                    x: Math.cos(radians) * circleRadius,
+                    y: -180 + Math.sin(radians) * circleRadius,
+                    rotation: (radians * 180 / Math.PI) + 90,
+                    scale: 1.0,
+                    duration: 10.0,
+                    ease: "sine.inOut"
+                }, 38.0);
+            });
+
+            // --- MOVEMENT 5: THE FINAL MERGE INTO RECTANGLE (50s - 60s) ---
+            const screenCenterX = window.innerWidth / 2;
+            const screenCenterY = window.innerHeight / 2;
+            const targetBlockX = screenCenterX - originX;
+            const targetBlockY = screenCenterY - originY;
+
+            // Box Dimensions Setup
+            const targetWidth = window.innerWidth > 480 ? 420 : window.innerWidth * 0.92;
+
+            masterTL.to("#flower-stage", { opacity: 0, duration: 1.0 }, 47.0);
+
+            masterTL.to(spawnedPetals, {
+                x: targetBlockX,
+                y: targetBlockY,
+                opacity: 0,
+                rotation: "+=180",
+                duration: 3.5,
+                ease: "power4.in"
+            }, 48.5);
+
+            masterTL.set("#morph-block", {
+                left: `${screenCenterX - 20}px`,
+                top: `${screenCenterY - 20}px`,
+                transformOrigin: "center center"
+            }, 51.5);
+
+            masterTL.to("#morph-block", {
+                opacity: 1,
+                scale: 1.8,
+                duration: 1.2,
+                ease: "elastic.out(1, 0.6)"
+            }, 52.0);
+
+            masterTL.to("#morph-block", {
+                borderRadius: "20px",
+                width: `${targetWidth}px`,
+                height: "auto",
+                left: `${screenCenterX - (targetWidth / 2)}px`,
+                top: `${screenCenterY - 160}px`,
+                duration: 4.5,
+                ease: "power4.inOut"
+            }, 53.0);
+
+            masterTL.to("#letter-card", {
+                onStart: () => {
+                    document.getElementById('letter-card').style.display = 'block';
+                },
+                opacity: 1,
+                duration: 3.0,
+                ease: "power2.out"
+            }, 56.0);
+        }
+    </script>
+</body>
+</html>
